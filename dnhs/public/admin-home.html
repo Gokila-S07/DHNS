@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Home</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="panel">
+        <h1>Admin Features</h1>
+        <div class="nav"><a href="/admin-login.html" onclick="DNHS.logout('admin');return false;">Logout</a></div>
+        <div class="grid">
+          <a class="cardBtn" href="/admin-send.html">Send Notification</a>
+          <a class="cardBtn" href="/admin-analytics.html">Analytics</a>
+          <a class="cardBtn" href="/admin-history.html">History + Mark Read</a>
+          <a class="cardBtn" href="/admin-audit.html">Audit Logs</a>
+          <a class="cardBtn" href="/admin-backup.html">Backup & Restore</a>
+          <a class="cardBtn" href="/admin-users.html">Manage Users</a>
+        </div>
+      </div>
+    </div>
+    <script src="/app.js"></script>
+    <script>DNHS.requireRole("admin");</script>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Users - DNHS</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="panel">
+        <h1>Manage Users</h1>
+        <div class="nav"><a href="/admin-home.html">Admin Home</a></div>
+        <p class="hint">Feature inspired by your stitch admin template: filters + status management + table view.</p>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <input id="q" placeholder="Filter by name/email" />
+          <select id="status">
+            <option value="all">All Users</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <button onclick="loadUsers()">Load Users</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="overflow:auto;">
+          <table id="usersTable" style="width:100%; border-collapse: collapse;">
+            <thead>
+              <tr>
+                <th align="left">ID</th>
+                <th align="left">Name</th>
+                <th align="left">Email</th>
+                <th align="left">Role</th>
+                <th align="left">Status</th>
+                <th align="left">Action</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+        <pre id="out"></pre>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+    <script>
+      DNHS.requireRole("admin");
+
+      function badge(active) {
+        return active
+          ? '<span style="padding:4px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:12px;font-weight:700;">Active</span>'
+          : '<span style="padding:4px 8px;border-radius:999px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:700;">Inactive</span>';
+      }
+
+      async function loadUsers() {
+        try {
+          const params = new URLSearchParams({ q: q.value || "", status: status.value || "all" });
+          const users = await DNHS.api("admin", `/api/admin/users?${params.toString()}`);
+          usersBody.innerHTML = users
+            .map(
+              (u) => `<tr>
+                <td>${u.id}</td>
+                <td>${u.name}</td>
+                <td>${u.email}</td>
+                <td>${u.role}</td>
+                <td>${badge(u.is_active === 1)}</td>
+                <td><button onclick="toggleStatus(${u.id}, ${u.is_active === 1 ? "false" : "true"})">${u.is_active === 1 ? "Disable" : "Enable"}</button></td>
+              </tr>`
+            )
+            .join("");
+          DNHS.renderJson("out", { count: users.length });
+        } catch (e) {
+          out.textContent = e.message;
+        }
+      }
+
+      async function toggleStatus(id, nextState) {
+        try {
+          const data = await DNHS.api("admin", `/api/admin/users/${id}/status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ isActive: nextState })
+          });
+          DNHS.renderJson("out", data);
+          await loadUsers();
+        } catch (e) {
+          out.textContent = e.message;
+        }
+      }
+
+      loadUsers();
+    </script>
+  </body>
+</html>

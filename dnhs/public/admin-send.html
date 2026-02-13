@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Admin Send</title><link rel="stylesheet" href="/styles.css" /></head>
+  <body>
+    <div class="wrap"><div class="panel"><h1>Send Notification</h1><div class="nav"><a href="/admin-home.html">Admin Home</a></div>
+      <div class="row">
+        <input id="recipientId" value="2" placeholder="recipient id" />
+        <input id="eventType" value="exam_update" placeholder="event type" />
+        <input id="templateId" value="1" placeholder="template id" />
+        <select id="priority"><option>normal</option><option selected>critical</option></select>
+      </div>
+      <textarea id="payload">{"username":"Demo Student","date":"2026-03-10","time":"10:00 AM"}</textarea>
+      <div class="row"><button onclick="sendNow()">Send</button></div>
+      <pre id="out"></pre>
+    </div></div>
+    <script src="/app.js"></script>
+    <script>
+      DNHS.requireRole("admin");
+      async function sendNow() {
+        try {
+          const body = {
+            recipientId: Number(recipientId.value),
+            eventType: eventType.value,
+            templateId: Number(templateId.value),
+            priority: priority.value,
+            payload: JSON.parse(payload.value)
+          };
+          const data = await DNHS.api("admin", "/api/notifications/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          DNHS.renderJson("out", data);
+        } catch (e) { out.textContent = e.message; }
+      }
+    </script>
+  </body>
+</html>

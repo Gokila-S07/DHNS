@@ -1,0 +1,2 @@
+-- Optional SQL export of current schema
+-- Source of truth is src/db.js bootstrap

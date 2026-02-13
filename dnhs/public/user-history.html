@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>User History</title><link rel="stylesheet" href="/styles.css" /></head>
+  <body>
+    <div class="wrap"><div class="panel"><h1>My Notification History</h1><div class="nav"><a href="/user-home.html">User Home</a></div>
+      <div class="row">
+        <select id="status"><option value="">all status</option><option>queued</option><option>retried</option><option>sent</option><option>delivered</option><option>read</option><option>failed</option></select>
+        <input id="q" placeholder="search" />
+        <button onclick="loadHistory()">Load</button>
+      </div>
+      <div class="row">
+        <input id="notificationId" placeholder="notification id" />
+        <button onclick="markRead()">Mark Read</button>
+      </div>
+      <pre id="out"></pre>
+    </div></div>
+    <script src="/app.js"></script>
+    <script>
+      DNHS.requireRole("user");
+      async function loadHistory() {
+        try {
+          const p = new URLSearchParams();
+          if (status.value) p.set("status", status.value);
+          if (q.value) p.set("q", q.value);
+          const data = await DNHS.api("user", `/api/notifications/history${p.toString() ? `?${p.toString()}` : ""}`);
+          if (data.length) notificationId.value = data[0].notification_id;
+          DNHS.renderJson("out", data);
+        } catch (e) { out.textContent = e.message; }
+      }
+      async function markRead() {
+        try {
+          const id = Number(notificationId.value);
+          DNHS.renderJson("out", await DNHS.api("user", `/api/notifications/${id}/mark-read`, { method: "POST" }));
+        } catch (e) { out.textContent = e.message; }
+      }
+    </script>
+  </body>
+</html>

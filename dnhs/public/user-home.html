@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>User Home</title><link rel="stylesheet" href="/styles.css" /></head>
+  <body>
+    <div class="wrap">
+      <div class="panel">
+        <h1>User Features</h1>
+        <div class="nav"><a href="/user-login.html" onclick="DNHS.logout('user');return false;">Logout</a></div>
+        <div class="grid">
+          <a class="cardBtn" href="/user-history.html">My History + Mark Read</a>
+          <a class="cardBtn" href="/user-preferences.html">My Preferences</a>
+        </div>
+      </div>
+    </div>
+    <script src="/app.js"></script>
+    <script>DNHS.requireRole("user");</script>
+  </body>
+</html>

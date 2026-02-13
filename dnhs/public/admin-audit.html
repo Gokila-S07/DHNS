@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Admin Audit</title><link rel="stylesheet" href="/styles.css" /></head>
+  <body>
+    <div class="wrap"><div class="panel"><h1>Audit Logs</h1><div class="nav"><a href="/admin-home.html">Admin Home</a></div>
+      <button onclick="loadLogs()">Load Logs</button>
+      <pre id="out"></pre>
+    </div></div>
+    <script src="/app.js"></script>
+    <script>
+      DNHS.requireRole("admin");
+      async function loadLogs() { try { DNHS.renderJson("out", await DNHS.api("admin", "/api/dashboard/audit-logs")); } catch (e) { out.textContent = e.message; } }
+    </script>
+  </body>
+</html>

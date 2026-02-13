@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>User Preferences</title><link rel="stylesheet" href="/styles.css" /></head>
+  <body>
+    <div class="wrap"><div class="panel"><h1>My Preferences</h1><div class="nav"><a href="/user-home.html">User Home</a></div>
+      <div class="row">
+        <input id="channels" value="email,sms,inapp" placeholder="channels comma separated" />
+        <input id="dndStart" value="22:00" placeholder="DND start" />
+        <input id="dndEnd" value="06:00" placeholder="DND end" />
+      </div>
+      <div class="row">
+        <button onclick="loadPref()">Load</button>
+        <button onclick="savePref()">Save</button>
+      </div>
+      <pre id="out"></pre>
+    </div></div>
+    <script src="/app.js"></script>
+    <script>
+      DNHS.requireRole("user");
+      async function loadPref() {
+        try {
+          const data = await DNHS.api("user", "/api/preferences/me");
+          channels.value = (data.preferred_channels || []).join(",");
+          dndStart.value = data.dnd_start || "";
+          dndEnd.value = data.dnd_end || "";
+          DNHS.renderJson("out", data);
+        } catch (e) { out.textContent = e.message; }
+      }
+      async function savePref() {
+        try {
+          const body = {
+            preferredChannels: channels.value.split(",").map((x) => x.trim()).filter(Boolean),
+            dndStart: dndStart.value || null,
+            dndEnd: dndEnd.value || null,
+            categoryOptIn: { academic: true, billing: true, general: true }
+          };
+          DNHS.renderJson("out", await DNHS.api("user", "/api/preferences/me", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
+        } catch (e) { out.textContent = e.message; }
+      }
+    </script>
+  </body>
+</html>

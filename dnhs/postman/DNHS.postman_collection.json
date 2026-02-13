@@ -1,0 +1,242 @@
+{
+  "info": {
+    "name": "DNHS API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Digital Notification History System API collection"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth - Login Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.token) { pm.environment.set('adminToken', data.token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Login User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.token) { pm.environment.set('userToken', data.token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Templates - List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/templates"
+      }
+    },
+    {
+      "name": "Templates - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Fee Reminder\",\n  \"category\": \"billing\",\n  \"channel\": \"email\",\n  \"subjectTemplate\": \"Fee reminder for {username}\",\n  \"bodyTemplate\": \"Hi {username}, your fee due date is {date}.\"\n}"
+        },
+        "url": "{{baseUrl}}/api/templates"
+      }
+    },
+    {
+      "name": "Notifications - Send",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.id) { pm.environment.set('notificationId', data.id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"recipientId\": {{recipientId}},\n  \"eventType\": \"exam_update\",\n  \"templateId\": {{templateId}},\n  \"priority\": \"critical\",\n  \"payload\": {\n    \"username\": \"Demo Student\",\n    \"date\": \"2026-03-01\",\n    \"time\": \"10:00 AM\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/notifications/send"
+      }
+    },
+    {
+      "name": "Notifications - Mark Read",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/notifications/{{notificationId}}/mark-read"
+      }
+    },
+    {
+      "name": "Notifications - History (Admin)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/notifications/history"
+      }
+    },
+    {
+      "name": "Notifications - History (User)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{userToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/notifications/history"
+      }
+    },
+    {
+      "name": "Dashboard - Analytics",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/dashboard/analytics"
+      }
+    },
+    {
+      "name": "Dashboard - Audit Logs",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/dashboard/audit-logs"
+      }
+    },
+    {
+      "name": "Preferences - Get Me",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{userToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/preferences/me"
+      }
+    },
+    {
+      "name": "Preferences - Update Me",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{userToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"preferredChannels\": [\"email\", \"sms\", \"inapp\"],\n  \"dndStart\": \"22:00\",\n  \"dndEnd\": \"06:00\",\n  \"categoryOptIn\": {\n    \"academic\": true,\n    \"billing\": true\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/preferences/me"
+      }
+    },
+    {
+      "name": "Maintenance - Backup Create",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.file) { pm.environment.set('backupFile', data.file); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance/backup/create"
+      }
+    },
+    {
+      "name": "Maintenance - Backup List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance/backup/list"
+      }
+    },
+    {
+      "name": "Maintenance - Backup Restore",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"file\": \"{{backupFile}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance/backup/restore"
+      }
+    }
+  ]
+}

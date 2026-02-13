@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Admin Backup</title><link rel="stylesheet" href="/styles.css" /></head>
+  <body>
+    <div class="wrap"><div class="panel"><h1>Backup & Restore</h1><div class="nav"><a href="/admin-home.html">Admin Home</a></div>
+      <div class="row">
+        <button onclick="createBackup()">Create Backup</button>
+        <button onclick="listBackup()">List Backups</button>
+      </div>
+      <div class="row">
+        <input id="file" placeholder="backup file" />
+        <button class="danger" onclick="restoreBackup()">Restore</button>
+      </div>
+      <pre id="out"></pre>
+    </div></div>
+    <script src="/app.js"></script>
+    <script>
+      DNHS.requireRole("admin");
+      async function createBackup() {
+        try {
+          const data = await DNHS.api("admin", "/api/maintenance/backup/create", { method: "POST" });
+          file.value = data.file || "";
+          DNHS.renderJson("out", data);
+        } catch (e) { out.textContent = e.message; }
+      }
+      async function listBackup() {
+        try {
+          const data = await DNHS.api("admin", "/api/maintenance/backup/list");
+          if (data.length) file.value = data[0].file;
+          DNHS.renderJson("out", data);
+        } catch (e) { out.textContent = e.message; }
+      }
+      async function restoreBackup() {
+        try {
+          DNHS.renderJson("out", await DNHS.api("admin", "/api/maintenance/backup/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: file.value }) }));
+        } catch (e) { out.textContent = e.message; }
+      }
+    </script>
+  </body>
+</html>
